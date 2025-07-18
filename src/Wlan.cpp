@@ -822,6 +822,15 @@ bool Wlan_AddNetworkSettings(const WiFiSettings &settings) {
 		return storeWiFiSettingsToNvs(nvsSetting->key, settings);
 	}
 
+	WiFiSettings newSettings = settings;
+#ifdef DEFAULT_STATIC_IP
+	// Seed a device-specific static IP for new Wi-Fi profiles unless the user supplied one.
+	if (!newSettings.staticIp.isValid()) {
+		newSettings.staticIp = WiFiSettings::StaticIp(
+			IPAddress(DEFAULT_STATIC_IP), IPAddress(255, 255, 255, 0), IPAddress(192, 168, 8, 1), IPAddress(192, 168, 8, 1));
+	}
+#endif
+
 	// this is a new entry, find the first unused key
 	for (uint8_t i = 0; i < std::numeric_limits<uint8_t>::max(); i++) {
 		char key[NVS_KEY_NAME_MAX_SIZE];
@@ -829,7 +838,7 @@ bool Wlan_AddNetworkSettings(const WiFiSettings &settings) {
 		if (!prefsWifiSettings.isKey(key)) {
 			// we found a slot, use it
 			Log_Printf(LOGLEVEL_NOTICE, wifiAddNetwork, settings.ssid);
-			return storeWiFiSettingsToNvs(key, settings);
+			return storeWiFiSettingsToNvs(key, newSettings);
 		}
 	}
 

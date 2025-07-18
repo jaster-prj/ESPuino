@@ -15,35 +15,55 @@ bool gButtonInitComplete = false;
 // Only enable those buttons that are not disabled (99 or >115)
 // 0 -> 39: GPIOs
 // 100 -> 115: Port-expander
-#if (NEXT_BUTTON >= 0 && NEXT_BUTTON <= MAX_GPIO)
-	#define BUTTON_0_ENABLE
-#elif (NEXT_BUTTON >= 100 && NEXT_BUTTON <= 115)
-	#define EXPANDER_0_ENABLE
+#if defined(USEROTARY_ENABLE)
+	#define BUTTON_PIN_3 ROTARYENCODER_BUTTON
+#elif defined(BUTTON_3)
+	#define BUTTON_PIN_3 BUTTON_3
+#else
+	#define BUTTON_PIN_3 ROTARYENCODER_BUTTON
 #endif
-#if (PREVIOUS_BUTTON >= 0 && PREVIOUS_BUTTON <= MAX_GPIO)
-	#define BUTTON_1_ENABLE
-#elif (PREVIOUS_BUTTON >= 100 && PREVIOUS_BUTTON <= 115)
-	#define EXPANDER_1_ENABLE
+
+#if defined(BUTTON_0)
+	#if (BUTTON_0 >= 0 && BUTTON_0 <= MAX_GPIO)
+		#define BUTTON_0_ENABLE
+	#elif (BUTTON_0 >= 100 && BUTTON_0 <= 115)
+		#define EXPANDER_0_ENABLE
+	#endif
 #endif
-#if (PAUSEPLAY_BUTTON >= 0 && PAUSEPLAY_BUTTON <= MAX_GPIO)
-	#define BUTTON_2_ENABLE
-#elif (PAUSEPLAY_BUTTON >= 100 && PAUSEPLAY_BUTTON <= 115)
-	#define EXPANDER_2_ENABLE
+#if defined(BUTTON_1)
+	#if (BUTTON_1 >= 0 && BUTTON_1 <= MAX_GPIO)
+		#define BUTTON_1_ENABLE
+	#elif (BUTTON_1 >= 100 && BUTTON_1 <= 115)
+		#define EXPANDER_1_ENABLE
+	#endif
 #endif
-#if (ROTARYENCODER_BUTTON >= 0 && ROTARYENCODER_BUTTON <= MAX_GPIO)
-	#define BUTTON_3_ENABLE
-#elif (ROTARYENCODER_BUTTON >= 100 && ROTARYENCODER_BUTTON <= 115)
-	#define EXPANDER_3_ENABLE
+#if defined(BUTTON_2)
+	#if (BUTTON_2 >= 0 && BUTTON_2 <= MAX_GPIO)
+		#define BUTTON_2_ENABLE
+	#elif (BUTTON_2 >= 100 && BUTTON_2 <= 115)
+		#define EXPANDER_2_ENABLE
+	#endif
 #endif
-#if (BUTTON_4 >= 0 && BUTTON_4 <= MAX_GPIO)
-	#define BUTTON_4_ENABLE
-#elif (BUTTON_4 >= 100 && BUTTON_4 <= 115)
-	#define EXPANDER_4_ENABLE
+#if defined(BUTTON_3)
+	#if (BUTTON_3 >= 0 && BUTTON_3 <= MAX_GPIO)
+		#define BUTTON_3_ENABLE
+	#elif (BUTTON_3 >= 100 && BUTTON_3 <= 115)
+		#define EXPANDER_3_ENABLE
+	#endif
 #endif
-#if (BUTTON_5 >= 0 && BUTTON_5 <= MAX_GPIO)
-	#define BUTTON_5_ENABLE
-#elif (BUTTON_5 >= 100 && BUTTON_5 <= 115)
-	#define EXPANDER_5_ENABLE
+#if defined(BUTTON_4)
+	#if (BUTTON_4 >= 0 && BUTTON_4 <= MAX_GPIO)
+		#define BUTTON_4_ENABLE
+	#elif (BUTTON_4 >= 100 && BUTTON_4 <= 115)
+		#define EXPANDER_4_ENABLE
+	#endif
+#endif
+#if defined(BUTTON_5)
+	#if (BUTTON_5 >= 0 && BUTTON_5 <= MAX_GPIO)
+		#define BUTTON_5_ENABLE
+	#elif (BUTTON_5 >= 100 && BUTTON_5 <= 115)
+		#define EXPANDER_5_ENABLE
+	#endif
 #endif
 
 // Allocate gButtons in PSRAM if available
@@ -87,30 +107,30 @@ void Button_Init() {
 // Activate internal pullups for all enabled buttons connected to GPIOs
 #ifdef BUTTON_0_ENABLE
 	if (BUTTON_0_ACTIVE_STATE) {
-		pinMode(NEXT_BUTTON, INPUT);
+		pinMode(BUTTON_0, INPUT);
 	} else {
-		pinMode(NEXT_BUTTON, INPUT_PULLUP);
+		pinMode(BUTTON_0, INPUT_PULLUP);
 	}
 #endif
 #ifdef BUTTON_1_ENABLE
 	if (BUTTON_1_ACTIVE_STATE) {
-		pinMode(PREVIOUS_BUTTON, INPUT);
+		pinMode(BUTTON_1, INPUT);
 	} else {
-		pinMode(PREVIOUS_BUTTON, INPUT_PULLUP);
+		pinMode(BUTTON_1, INPUT_PULLUP);
 	}
 #endif
 #ifdef BUTTON_2_ENABLE
 	if (BUTTON_2_ACTIVE_STATE) {
-		pinMode(PAUSEPLAY_BUTTON, INPUT);
+		pinMode(BUTTON_2, INPUT);
 	} else {
-		pinMode(PAUSEPLAY_BUTTON, INPUT_PULLUP);
+		pinMode(BUTTON_2, INPUT_PULLUP);
 	}
 #endif
 #ifdef BUTTON_3_ENABLE
 	if (BUTTON_3_ACTIVE_STATE) {
-		pinMode(ROTARYENCODER_BUTTON, INPUT);
+		pinMode(BUTTON_3, INPUT);
 	} else {
-		pinMode(ROTARYENCODER_BUTTON, INPUT_PULLUP);
+		pinMode(BUTTON_3, INPUT_PULLUP);
 	}
 #endif
 #ifdef BUTTON_4_ENABLE
@@ -145,16 +165,16 @@ void Button_Init() {
 // Read current state of all enabled buttons
 static void Button_ReadAllStates(void) {
 #if defined(BUTTON_0_ENABLE) || defined(EXPANDER_0_ENABLE)
-	gButtons[0].currentState = Port_Read(NEXT_BUTTON) ^ BUTTON_0_ACTIVE_STATE;
+	gButtons[0].currentState = Port_Read(BUTTON_0) ^ BUTTON_0_ACTIVE_STATE;
 #endif
 #if defined(BUTTON_1_ENABLE) || defined(EXPANDER_1_ENABLE)
-	gButtons[1].currentState = Port_Read(PREVIOUS_BUTTON) ^ BUTTON_1_ACTIVE_STATE;
+	gButtons[1].currentState = Port_Read(BUTTON_1) ^ BUTTON_1_ACTIVE_STATE;
 #endif
 #if defined(BUTTON_2_ENABLE) || defined(EXPANDER_2_ENABLE)
-	gButtons[2].currentState = Port_Read(PAUSEPLAY_BUTTON) ^ BUTTON_2_ACTIVE_STATE;
+	gButtons[2].currentState = Port_Read(BUTTON_2) ^ BUTTON_2_ACTIVE_STATE;
 #endif
 #if defined(BUTTON_3_ENABLE) || defined(EXPANDER_3_ENABLE)
-	gButtons[3].currentState = Port_Read(ROTARYENCODER_BUTTON) ^ BUTTON_3_ACTIVE_STATE;
+	gButtons[3].currentState = Port_Read(BUTTON_3) ^ BUTTON_3_ACTIVE_STATE;
 #endif
 #if defined(BUTTON_4_ENABLE) || defined(EXPANDER_4_ENABLE)
 	gButtons[4].currentState = Port_Read(BUTTON_4) ^ BUTTON_4_ACTIVE_STATE;
@@ -165,7 +185,7 @@ static void Button_ReadAllStates(void) {
 }
 
 // Update press/release state for a single button with debouncing
-static void Button_UpdateState(t_button &btn, unsigned long currentTimestamp) {
+static void Button_UpdateState(t_button &btn, uint8_t buttonIndex, unsigned long currentTimestamp) {
 	bool const stateChanged = btn.currentState != btn.lastState;
 	bool const debounceElapsed = currentTimestamp - btn.lastPressedTimestamp > buttonDebounceInterval;
 
@@ -174,12 +194,14 @@ static void Button_UpdateState(t_button &btn, unsigned long currentTimestamp) {
 		if (buttonPressed) {
 			btn.isPressed = true;
 			btn.lastPressedTimestamp = currentTimestamp;
+			Log_Printf(LOGLEVEL_NOTICE, "Button %u pressed", buttonIndex);
 			if (!btn.firstPressedTimestamp) {
 				btn.firstPressedTimestamp = currentTimestamp;
 			}
 		} else {
 			btn.isReleased = true;
 			btn.lastReleasedTimestamp = currentTimestamp;
+			Log_Printf(LOGLEVEL_NOTICE, "Button %u released", buttonIndex);
 			btn.firstPressedTimestamp = 0;
 		}
 	}
@@ -205,7 +227,7 @@ void Button_Cyclic() {
 	Button_ReadAllStates();
 
 	for (uint8_t i = 0; i < sizeof(gButtons) / sizeof(gButtons[0]); i++) {
-		Button_UpdateState(gButtons[i], currentTimestamp);
+		Button_UpdateState(gButtons[i], i, currentTimestamp);
 	}
 
 	gButtonInitComplete = true;
@@ -245,7 +267,9 @@ static bool Button_HandleMultiButtonPress(void) {
 		if (gButtons[combo.btn1].isPressed && gButtons[combo.btn2].isPressed) {
 			gButtons[combo.btn1].isPressed = false;
 			gButtons[combo.btn2].isPressed = false;
-			Cmd_Action(gPrefsSettings.getUChar(combo.prefsKey, combo.defaultCmd));
+			uint8_t const command = gPrefsSettings.getUChar(combo.prefsKey, combo.defaultCmd);
+			Log_Printf(LOGLEVEL_NOTICE, "Button combo %u+%u triggered command %u", combo.btn1, combo.btn2, command);
+			Cmd_Action(command);
 			return true;
 		}
 	}
@@ -299,10 +323,12 @@ static void Button_HandleSinglePress(uint8_t i, unsigned long currentTimestamp) 
 		bool const wasShortPress = releaseDuration < intervalToLongPress;
 
 		if (wasShortPress) {
+			Log_Printf(LOGLEVEL_NOTICE, "Button %u short press triggered command %u", i, Cmd_Short);
 			Cmd_Action(Cmd_Short);
 		} else if (Cmd_Long == CMD_SLEEPMODE || isRotaryModifier) {
 			// Sleep-mode only triggers on release to prevent immediate wake-up; modifier buttons defer for
 			// the reason above.
+			Log_Printf(LOGLEVEL_NOTICE, "Button %u long press triggered command %u", i, Cmd_Long);
 			Cmd_Action(Cmd_Long);
 		}
 
@@ -330,6 +356,7 @@ static void Button_HandleSinglePress(uint8_t i, unsigned long currentTimestamp) 
 	// Handle other long-press actions (except sleep mode which triggers on release)
 	if (Cmd_Long != CMD_SLEEPMODE && pressDuration > intervalToLongPress) {
 		gButtons[i].isPressed = false;
+		Log_Printf(LOGLEVEL_NOTICE, "Button %u long press triggered command %u", i, Cmd_Long);
 		Cmd_Action(Cmd_Long);
 	}
 }

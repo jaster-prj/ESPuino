@@ -255,7 +255,7 @@ void Audio_InfoCallback(Audio::msg_t m) {
 			break;
 		}
 		case Audio::evt_eof: { // end of file
-			Log_Printf(LOGLEVEL_INFO, "end of file:  %s", m.msg);
+			Log_Printf(LOGLEVEL_NOTICE, "Track end reason: audio EOF callback (%s)", m.msg);
 			gPlayProperties.trackFinished = true;
 			gPlayProperties.currentSpeechActive = false;
 			break;
@@ -1010,6 +1010,11 @@ void AudioPlayer_Loop() {
 		}
 
 		if (gPlayProperties.trackFinished) {
+			Log_Printf(LOGLEVEL_NOTICE, "Track advance reason: trackFinished flag; track %lu/%lu, player time %lu/%lu sec",
+				static_cast<unsigned long>(gPlayProperties.currentTrackNumber + 1),
+				static_cast<unsigned long>(gPlayProperties.playlist ? gPlayProperties.playlist->size() : 0),
+				static_cast<unsigned long>(audio->getAudioCurrentTime()),
+				static_cast<unsigned long>(audio->getAudioFileDuration()));
 			gPlayProperties.trackFinished = false;
 			if (gPlayProperties.playMode == NO_PLAYLIST || gPlayProperties.playlist == nullptr) {
 				gPlayProperties.playlistFinished = true;
@@ -1084,6 +1089,7 @@ void AudioPlayer_Loop() {
 				return;
 
 			case NEXTTRACK:
+				Log_Printf(LOGLEVEL_NOTICE, "Track advance reason: NEXTTRACK command on track %u", gPlayProperties.currentTrackNumber + 1);
 				trackCommand = NO_ACTION;
 				if (gPlayProperties.pausePlay) {
 					audio->pauseResume();
@@ -1122,6 +1128,7 @@ void AudioPlayer_Loop() {
 				break;
 
 			case PREVIOUSTRACK:
+				Log_Printf(LOGLEVEL_NOTICE, "Track change reason: PREVIOUSTRACK command on track %u", gPlayProperties.currentTrackNumber + 1);
 				trackCommand = NO_ACTION;
 				if (gPlayProperties.pausePlay) {
 					audio->pauseResume();
@@ -1514,6 +1521,12 @@ void AudioPlayer_Loop() {
 	if (activeMode) {
 		// we check for timeout
 		if (noAudio && timeout) {
+			Log_Printf(LOGLEVEL_ERROR, "Track end reason: audio timeout; running=%u, paused=%u, track %lu/%lu at %lu/%lu sec",
+				audio->isRunning() ? 1u : 0u, gPlayProperties.pausePlay ? 1u : 0u,
+				static_cast<unsigned long>(gPlayProperties.currentTrackNumber + 1),
+				static_cast<unsigned long>(gPlayProperties.playlist ? gPlayProperties.playlist->size() : 0),
+				static_cast<unsigned long>(audio->getAudioCurrentTime()),
+				static_cast<unsigned long>(audio->getAudioFileDuration()));
 			// Audio playback timed out, move on to the next
 			System_IndicateError();
 			gPlayProperties.trackFinished = true;
@@ -1879,6 +1892,7 @@ std::optional<Playlist *> AudioPlayer_ReturnPlaylistFromWebstream(const char *_w
 
 // Adds new control-command to control-queue (any task)
 void AudioPlayer_SetTrackControl(const uint8_t new_trackCommand) {
+	Log_Printf(LOGLEVEL_NOTICE, "Track-control request queued: %u", new_trackCommand);
 	if (AudioPlayer_TrackCommandQueue == NULL) {
 		trackCommand = new_trackCommand; // before AudioPlayer_Init()
 		return;

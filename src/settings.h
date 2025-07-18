@@ -42,7 +42,7 @@
 	#define HEADPHONE_ADJUST_ENABLE         // Used to adjust (lower) volume for optional headphone-pcb (refer maxVolumeSpeaker / maxVolumeHeadphone) and to enable stereo (headphones are always stereo, even if mono-playback is enabled via GUI)
 	#define SHUTDOWN_IF_SD_BOOT_FAILS       // Will put ESP to deepsleep if boot fails due to SD. Really recommend this if there's in battery-mode no other way to restart ESP! Interval adjustable via deepsleepTimeAfterBootFails.
 	#define MEASURE_BATTERY_VOLTAGE         // Enables battery-measurement via GPIO (ADC) and voltage-divider
-	#define USEROTARY_ENABLE                // If rotary-encoder is used (don't forget to review WAKEUP_BUTTON if you disable this feature!)
+	//#define USEROTARY_ENABLE              // If rotary-encoder is used (don't forget to review WAKEUP_BUTTON if you disable this feature!)
 	#define BLUETOOTH_ENABLE                // If enabled and bluetooth-mode is active, you can stream to your ESPuino or to a headset via bluetooth (a2dp-sink & a2dp-source). Note: This feature consumes a lot of resources and the available flash/ram might not be sufficient.
 	//#define IR_CONTROL_ENABLE             // Enables remote control (https://forum.espuino.de/t/neues-feature-fernsteuerung-per-infrarot-fernbedienung/265)
 	//#define HALLEFFECT_SENSOR_ENABLE      // Support for hallsensor. For fine-tuning please adjust HallEffectSensor.h Please note: only user-support provided (https://forum.espuino.de/t/magnetische-hockey-tags/1449/35)
@@ -68,7 +68,10 @@
 
 	//############# Port-expander-configuration ######################
 	#ifdef PORT_EXPANDER_ENABLE
+		#define PE_MCP23017
 		constexpr uint8_t expanderI2cAddress = 0x20;  // I2C-address of PCA9555 (0x20 is true if PCA's pins A0+A1+A2 are pulled to GND)
+		constexpr uint8_t expanderAddress = expanderI2cAddress;
+		#define PE_RST 13
 	#endif
 
 	//################## BUTTON-Layout ##################################
@@ -99,28 +102,28 @@
 		If you don't want to assign an action or you don't use a given button: CMD_NOTHING has to be set
 	*/
 	// *****BUTTON*****        *****ACTION*****
-	#define BUTTON_0_SHORT    CMD_NEXTTRACK
-	#define BUTTON_1_SHORT    CMD_PREVTRACK
-	#define BUTTON_2_SHORT    CMD_PLAYPAUSE
-	#define BUTTON_3_SHORT    CMD_MEASUREBATTERY
-	#define BUTTON_4_SHORT    CMD_SEEK_BACKWARDS
-	#define BUTTON_5_SHORT    CMD_SEEK_FORWARDS
+	#define BUTTON_0_SHORT    CMD_PLAYPAUSE
+	#define BUTTON_1_SHORT    CMD_SEEK_BACKWARDS
+	#define BUTTON_2_SHORT    CMD_SEEK_FORWARDS
+	#define BUTTON_3_SHORT    CMD_VOLUMEUP
+	#define BUTTON_4_SHORT    CMD_VOLUMEDOWN
+	#define BUTTON_5_SHORT    CMD_NOTHING
 
-	#define BUTTON_0_LONG     CMD_LASTTRACK
-	#define BUTTON_1_LONG     CMD_FIRSTTRACK
-	#define BUTTON_2_LONG     CMD_PLAYPAUSE
-	#define BUTTON_3_LONG     CMD_SLEEPMODE
-	#define BUTTON_4_LONG     CMD_VOLUMEUP
-	#define BUTTON_5_LONG     CMD_VOLUMEDOWN
+	#define BUTTON_0_LONG     CMD_SLEEPMODE
+	#define BUTTON_1_LONG     CMD_PREVTRACK 
+	#define BUTTON_2_LONG     CMD_NEXTTRACK
+	#define BUTTON_3_LONG     CMD_TOGGLE_WIFI_STATUS
+	#define BUTTON_4_LONG     CMD_ENABLE_FTP_SERVER
+	#define BUTTON_5_LONG     CMD_NOTHING
 
 	// Rotary gestures: hold the button, turn the encoder. CMD_NOTHING disables the button as a modifier.
 	// A modifier button keeps its normal short/long action when it is pressed *without* turning the encoder.
-	#define BUTTON_0_ROTARY_CW   CMD_SEEK_FORWARDS   // hold NEXT + turn: seek within the track
-	#define BUTTON_0_ROTARY_CCW  CMD_SEEK_BACKWARDS
+	#define BUTTON_0_ROTARY_CW   CMD_NOTHING   // hold NEXT + turn: seek within the track
+	#define BUTTON_0_ROTARY_CCW  CMD_NOTHING
 	#define BUTTON_1_ROTARY_CW   CMD_NOTHING
 	#define BUTTON_1_ROTARY_CCW  CMD_NOTHING
-	#define BUTTON_2_ROTARY_CW   CMD_BRIGHTNESS_UP   // hold PLAY/PAUSE + turn: LED brightness
-	#define BUTTON_2_ROTARY_CCW  CMD_BRIGHTNESS_DOWN
+	#define BUTTON_2_ROTARY_CW   CMD_NOTHING   // hold PLAY/PAUSE + turn: LED brightness
+	#define BUTTON_2_ROTARY_CCW  CMD_NOTHING
 	#define BUTTON_3_ROTARY_CW   CMD_NOTHING         // rotary push: short=play/pause, long=sleep -- left free on purpose
 	#define BUTTON_3_ROTARY_CCW  CMD_NOTHING
 	#define BUTTON_4_ROTARY_CW   CMD_NOTHING
@@ -128,19 +131,19 @@
 	#define BUTTON_5_ROTARY_CW   CMD_NOTHING
 	#define BUTTON_5_ROTARY_CCW  CMD_NOTHING
 
-	#define BUTTON_MULTI_01   CMD_NOTHING   //CMD_TOGGLE_WIFI_STATUS (disabled now to prevent children from unwanted WiFi-disable)
-	#define BUTTON_MULTI_02   CMD_ENABLE_FTP_SERVER
+	#define BUTTON_MULTI_01   CMD_FIRSTTRACK   //CMD_TOGGLE_WIFI_STATUS (disabled now to prevent children from unwanted WiFi-disable)
+	#define BUTTON_MULTI_02   CMD_LASTTRACK
 	#define BUTTON_MULTI_03   CMD_NOTHING
 	#define BUTTON_MULTI_04   CMD_NOTHING
 	#define BUTTON_MULTI_05   CMD_NOTHING
-	#define BUTTON_MULTI_12   CMD_TELL_IP_ADDRESS
+	#define BUTTON_MULTI_12   CMD_SLEEPMODE
 	#define BUTTON_MULTI_13   CMD_NOTHING
 	#define BUTTON_MULTI_14   CMD_NOTHING
 	#define BUTTON_MULTI_15   CMD_NOTHING
 	#define BUTTON_MULTI_23   CMD_NOTHING
 	#define BUTTON_MULTI_24   CMD_NOTHING
 	#define BUTTON_MULTI_25   CMD_NOTHING
-	#define BUTTON_MULTI_34   CMD_NOTHING
+	#define BUTTON_MULTI_34   CMD_TOGGLE_BUTTON_LIGHT
 	#define BUTTON_MULTI_35   CMD_NOTHING
 	#define BUTTON_MULTI_45   CMD_NOTHING
 
@@ -188,6 +191,9 @@
 	//#################### Settings for optional Modules##############################
 	// (optinal) Neopixel
 	#ifdef NEOPIXEL_ENABLE
+		#ifndef DEFAULT_NUM_INDICATOR_LEDS
+			#define DEFAULT_NUM_INDICATOR_LEDS 24u
+		#endif
 		#define CHIPSET					WS2812B     	// type of Neopixel: WS2812, WS2812B, WS2813, WS2815, SK6812 or NEOPIXEL (others, e.g. WS2811/APA102, are not supported)
 		#define COLOR_ORDER				GRB         	// RGB, RBG, GRB, GBR, BRG or BGR
 	#endif
@@ -217,7 +223,10 @@
 	// MQTT configuration available via webinterface: https://forum.espuino.de/t/dokumentation-webinterface/2807.
 	#ifdef MQTT_ENABLE
 		constexpr const char base_topic[] = "";
-		constexpr const char device_id[] = "ESPuino-<MAC>";        // Name that is used for MQTT
+		#ifndef MQTT_DEVICE_ID
+			#define MQTT_DEVICE_ID "ESPuino-<MAC>"
+		#endif
+		constexpr const char device_id[] = MQTT_DEVICE_ID;        // Name that is used for MQTT
 		constexpr const char setter_token[] = "set";        		// Word to identify command-topics
 		// Topics (settable)
 		constexpr const char topicSleep[] = "sleep";           // Cmnd/State: power off (Cmnd '0' or 'OFF' to shutdown), State: ON/OFF
