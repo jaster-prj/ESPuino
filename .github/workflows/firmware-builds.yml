@@ -71,20 +71,19 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.platformio
-          # Include the PlatformIO Core version in the cache key and don't restore
-          # a partial cache: SCons must stay compatible with platform 55.03.39.
-          key: ${{ runner.os }}-pio-core-6.1.19-${{ hashFiles('platformio.ini', 'dependencies.lock') }}
+          # Include PlatformIO Core in the cache key and avoid restoring a
+          # partial cache with tools from a different platform/Core combination.
+          key: ${{ runner.os }}-pio-core-6.2.0-${{ hashFiles('platformio.ini', 'dependencies.lock') }}
 
-      - name: Setup Python 3.12
+      - name: Setup Python 3.14
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install PlatformIO Core
         run: |
-          # Platform 55.03.39 builds with Core 6.1.19 and its compatible SCons.
-          # Updating global packages replaces SCons with an incompatible version.
-          pip install -U setuptools "platformio==6.1.19"
+          pip install -U setuptools "platformio==6.2.0"
+          pio pkg update --global
           mkdir binaries
 
       # --- Build 1: Language DE (Default) ---
