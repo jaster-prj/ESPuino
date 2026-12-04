@@ -1380,6 +1380,15 @@ static void settingsToJSON(JsonObject obj, const String section) {
 	if ((section == "") || (section == "buttons")) {
 		// button settings
 		JsonObject buttonsObj = obj["buttons"].to<JsonObject>();
+		bool button3Enabled = false;
+#ifdef USEROTARY_ENABLE
+		button3Enabled = (ROTARYENCODER_BUTTON >= 0 && ROTARYENCODER_BUTTON <= 39)
+			|| (ROTARYENCODER_BUTTON >= 100 && ROTARYENCODER_BUTTON <= 115);
+#endif
+#ifdef BUTTON_3
+		button3Enabled = button3Enabled || ((BUTTON_3 >= 0 && BUTTON_3 <= 39) || (BUTTON_3 >= 100 && BUTTON_3 <= 115));
+#endif
+		buttonsObj["button3Enabled"].set(button3Enabled);
 		for (uint8_t i = 0; i < 6; i++) { // "hold button + turn encoder" gestures
 			char keyCw[12], keyCcw[13], jsonCw[10], jsonCcw[11];
 			snprintf(keyCw, sizeof(keyCw), "btnRotCw%u", i);
@@ -1417,6 +1426,7 @@ static void settingsToJSON(JsonObject obj, const String section) {
 		buttonsObj["multi35"].set(gPrefsSettings.getUChar("btnMulti35", BUTTON_MULTI_35));
 		buttonsObj["multi45"].set(gPrefsSettings.getUChar("btnMulti45", BUTTON_MULTI_45));
 	}
+#ifdef USEROTARY_ENABLE
 	if ((section == "") || (section == "rotary")) {
 		// Rotary encoder
 		JsonObject rotaryObj = obj["rotary"].to<JsonObject>();
@@ -1424,6 +1434,7 @@ static void settingsToJSON(JsonObject obj, const String section) {
 		rotaryObj["seekPrevDelay"].set(gPrefsSettings.getUShort("seekPrevDelay", 2000)); // ms idle before a CMD_SEEK_PREVIEW gesture auto-commits
 		rotaryObj["seekPrevSweep"].set(gPrefsSettings.getUChar("seekPrevSweep", 40)); // encoder detents for a full 0->100% sweep
 	}
+#endif
 	// playlist
 	if ((section == "") || (section == "playlist")) {
 		JsonObject playlistObj = obj["playlist"].to<JsonObject>();
@@ -1485,7 +1496,7 @@ static void settingsToJSON(JsonObject obj, const String section) {
 		ledSettings["initBrightness"].set(16u); // LED_INITIAL_BRIGHTNESS
 		ledSettings["nightBrightness"].set(2u); // LED_INITIAL_NIGHT_BRIGHTNESS
 		ledSettings["atmoBrightness"].set(30u); // LED_INITIAL_NIGHT_BRIGHTNESS
-		ledSettings["numIndicator"].set(24u); // NUM_INDICATOR_LEDS
+		ledSettings["numIndicator"].set(DEFAULT_NUM_INDICATOR_LEDS); // NUM_INDICATOR_LEDS
 		ledSettings["numControl"].set(0u); // NUM_CONTROL_LEDS
 		ledSettings["numIdleDots"].set(4u); // NUM_LEDS_IDLE_DOTS
 		ledSettings["offsetPause"].set(false); // OFFSET_PAUSE_LEDS

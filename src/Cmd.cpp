@@ -10,6 +10,7 @@
 #include "Led.h"
 #include "Log.h"
 #include "Mqtt.h"
+#include "Port.h"
 #include "Queues.h"
 #include "System.h"
 #include "Wlan.h"
@@ -195,6 +196,34 @@ void Cmd_Action(const uint16_t mod) {
 
 		case CMD_TOGGLE_AMBIENT_LIGHT: {
 			Led_ToggleAmbientLight();
+			break;
+		}
+
+		case CMD_TOGGLE_BUTTON_LIGHT: {
+			// Port_Read() on an expander returns only sampled input pins, so it
+			// cannot report the output state of GPIO_LED*. Track the toggle state
+			// instead; expander outputs are initialized low at startup.
+			static bool buttonLedsOn = false;
+			buttonLedsOn = !buttonLedsOn;
+#if defined(GPIO_LED0)
+			Port_Write(GPIO_LED0, buttonLedsOn);
+#endif
+#if defined(GPIO_LED1)
+			Port_Write(GPIO_LED1, buttonLedsOn);
+#endif
+#if defined(GPIO_LED2)
+			Port_Write(GPIO_LED2, buttonLedsOn);
+#endif
+#if defined(GPIO_LED3)
+			Port_Write(GPIO_LED3, buttonLedsOn);
+#endif
+#if defined(GPIO_LED4)
+			Port_Write(GPIO_LED4, buttonLedsOn);
+#endif
+#if defined(GPIO_LED5)
+			Port_Write(GPIO_LED5, buttonLedsOn);
+#endif
+			Log_Printf(LOGLEVEL_NOTICE, "Button LEDs turned %s", buttonLedsOn ? "on" : "off");
 			break;
 		}
 

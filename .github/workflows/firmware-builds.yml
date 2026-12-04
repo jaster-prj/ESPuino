@@ -57,10 +57,10 @@ jobs:
           - complete
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Cache pip
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
@@ -68,28 +68,20 @@ jobs:
             ${{ runner.os }}-pip-
 
       - name: Cache PlatformIO
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.platformio
-          # NB: the key must actually vary with the dependencies. The old key hashed
-          # '**/lockfiles' (a file that does not exist), so it was a constant and the
-          # cache never busted - a once-poisoned ~/.platformio (a broken SCons pulled in
-          # by an earlier "pio upgrade --dev") got restored on every run, causing
-          # "ModuleNotFoundError: No module named 'SCons.Tool.FortranCommon'" at link time.
-          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini', 'dependencies.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pio-
+          # Include PlatformIO Core in the cache key and avoid restoring a
+          # partial cache with tools from a different platform/Core combination.
+          key: ${{ runner.os }}-pio-core-6.2.0-${{ hashFiles('platformio.ini', 'dependencies.lock') }}
 
-      - name: Setup Python 3.12
-        uses: actions/setup-python@v5
+      - name: Setup Python 3.14
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install PlatformIO Core
         run: |
-          # Pin PlatformIO Core. The pioarduino platform 55.03.312+ requires core >= 6.2.0,
-          # which pulls tool-scons ~4.11.1. Older platforms (<= 55.03.311) break with that
-          # SCons ("No module named 'SCons.Tool.FortranCommon'") and need core 6.1.19.
           pip install -U setuptools "platformio==6.2.0"
           pio pkg update --global
           mkdir binaries
@@ -119,7 +111,7 @@ jobs:
           cp .pio/build/${{ matrix.variant }}/firmware.bin binaries/firmware-FR.bin
 
       - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.variant }}
           path: binaries/
@@ -130,7 +122,7 @@ jobs:
     needs: test_builds
     steps:
       - name: Checkout target repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: biologist79/ESPuino-Firmware
           token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
@@ -138,7 +130,7 @@ jobs:
           persist-credentials: true
 
       - name: Download artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: target-repo/Firmwares/${{ github.ref_name }}
 

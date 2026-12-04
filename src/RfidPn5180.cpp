@@ -28,14 +28,15 @@
 #define RFID_PN5180_STATE_INIT 0u
 
 #define RFID_PN5180_NFC14443_STATE_RESET	1u
-#define RFID_PN5180_NFC14443_STATE_READCARD 2u
+#define RFID_PN5180_NFC14443_STATE_SETUPRF	2u
+#define RFID_PN5180_NFC14443_STATE_READCARD 3u
 #define RFID_PN5180_NFC14443_STATE_ACTIVE	99u
 
-#define RFID_PN5180_NFC15693_STATE_RESET				3u
-#define RFID_PN5180_NFC15693_STATE_SETUPRF				4u
-#define RFID_PN5180_NFC15693_STATE_GETINVENTORY			5u
-#define RFID_PN5180_NFC15693_STATE_DISABLEPRIVACYMODE	6u
-#define RFID_PN5180_NFC15693_STATE_GETINVENTORY_PRIVACY 7u
+#define RFID_PN5180_NFC15693_STATE_RESET				4u
+#define RFID_PN5180_NFC15693_STATE_SETUPRF				5u
+#define RFID_PN5180_NFC15693_STATE_GETINVENTORY			6u
+#define RFID_PN5180_NFC15693_STATE_DISABLEPRIVACYMODE	7u
+#define RFID_PN5180_NFC15693_STATE_GETINVENTORY_PRIVACY 8u
 #define RFID_PN5180_NFC15693_STATE_ACTIVE				100u
 
 // Silent wedge-vs-removal disambiguation before declaring a card removed.
@@ -65,8 +66,8 @@ uint32_t PackSlixPrivacyPassword(const SlixPrivacyPassword &password) {
 SlixPrivacyPassword UnpackSlixPrivacyPassword(uint32_t password) {
 	return {
 		{static_cast<uint8_t>(password >> 24), static_cast<uint8_t>(password >> 16), static_cast<uint8_t>(password >> 8),
-			static_cast<uint8_t>(password)}
-	   };
+		 static_cast<uint8_t>(password)}
+	};
 }
 
 std::atomic<uint32_t> slixPrivacyPassword {PackSlixPrivacyPassword(SLIX_PRIVACY_PASSWORD_DEFAULT)};
@@ -307,6 +308,8 @@ void RfidPn5180_Task(void *parameter) {
 		} else if (RFID_PN5180_NFC14443_STATE_RESET == stateMachine) {
 			nfc14443.reset();
 			// Log_Printf(LOGLEVEL_DEBUG, "%u", uxTaskGetStackHighWaterMark(NULL));
+		} else if (RFID_PN5180_NFC14443_STATE_SETUPRF == stateMachine) {
+			nfc14443.setupRF();
 		} else if (RFID_PN5180_NFC14443_STATE_READCARD == stateMachine) {
 
 			if (Rfid_Pn5180ReadCardWupa(nfc14443, uid) >= 4) {

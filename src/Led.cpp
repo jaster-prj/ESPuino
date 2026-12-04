@@ -130,7 +130,7 @@ bool Led_LoadSettings(LedSettings &settings) {
 	}
 
 	// Get the number of indicator LEDs from NVS
-	settings.numIndicatorLeds = gPrefsSettings.getUChar("numIndicator", 24); // NUM_INDICATOR_LEDS
+	settings.numIndicatorLeds = gPrefsSettings.getUChar("numIndicator", DEFAULT_NUM_INDICATOR_LEDS); // NUM_INDICATOR_LEDS
 
 	// Get the number of control LEDs from NVS
 	settings.numControlLeds = gPrefsSettings.getUChar("numControl", 0); // NUM_CONTROL_LEDS
